@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal AI Agent</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0f0f0f;
+    color: #e0e0e0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    background: #1a1a2e;
+    border-bottom: 1px solid #2a2a4a;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #6c63ff, #3ecfcf);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  header h1 { font-size: 16px; font-weight: 600; color: #fff; }
+  header p  { font-size: 12px; color: #888; margin-top: 2px; }
+  .header-actions { display: flex; gap: 8px; }
+  .btn-icon {
+    background: #2a2a4a; border: none; color: #aaa;
+    padding: 7px 12px; border-radius: 8px; cursor: pointer;
+    font-size: 12px; transition: all 0.2s;
+  }
+  .btn-icon:hover { background: #3a3a6a; color: #fff; }
+
+  /* ── Layout ── */
+  .main { display: flex; flex: 1; overflow: hidden; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 260px; background: #141414;
+    border-right: 1px solid #222;
+    display: flex; flex-direction: column;
+    flex-shrink: 0;
+  }
+  .sidebar-section { padding: 16px; border-bottom: 1px solid #222; }
+  .sidebar-section h3 { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .quick-btn {
+    display: block; width: 100%;
+    background: #1e1e1e; border: 1px solid #2a2a2a;
+    color: #ccc; padding: 8px 12px; border-radius: 8px;
+    cursor: pointer; font-size: 13px; text-align: left;
+    margin-bottom: 6px; transition: all 0.2s;
+  }
+  .quick-btn:hover { background: #2a2a4a; border-color: #6c63ff; color: #fff; }
+  .quick-btn .icon { margin-right: 8px; }
+
+  .session-info { padding: 16px; flex: 1; overflow-y: auto; }
+  .session-info h3 { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .session-item {
+    background: #1e1e1e; border-radius: 6px;
+    padding: 8px 10px; margin-bottom: 6px; font-size: 12px; color: #aaa;
+  }
+  .session-item .label { color: #6c63ff; font-weight: 600; margin-right: 6px; }
+
+  /* ── Chat area ── */
+  .chat-area {
+    flex: 1; display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  .messages {
+    flex: 1; overflow-y: auto; padding: 20px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+  /* ── Message bubbles ── */
+  .msg { display: flex; gap: 10px; max-width: 85%; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg.agent { align-self: flex-start; }
+
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0; margin-top: 2px;
+  }
+  .msg.user .avatar  { background: linear-gradient(135deg, #6c63ff, #3ecfcf); }
+  .msg.agent .avatar { background: #2a2a2a; }
+
+  .bubble {
+    padding: 12px 16px; border-radius: 16px;
+    font-size: 14px; line-height: 1.6;
+    max-width: 100%;
+  }
+  .msg.user .bubble {
+    background: linear-gradient(135deg, #6c63ff, #5a52e0);
+    color: #fff; border-bottom-right-radius: 4px;
+  }
+  .msg.agent .bubble {
+    background: #1e1e1e; color: #e0e0e0;
+    border: 1px solid #2a2a2a; border-bottom-left-radius: 4px;
+  }
+  .bubble p { margin-bottom: 8px; }
+  .bubble p:last-child { margin-bottom: 0; }
+  .bubble strong { color: #a78bfa; }
+  .bubble a { color: #3ecfcf; }
+  .bubble hr { border-color: #333; margin: 10px 0; }
+  .bubble code { background: #2a2a2a; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+  .bubble pre { background: #2a2a2a; padding: 10px; border-radius: 8px; overflow-x: auto; margin: 8px 0; }
+
+  .tool-badge {
+    font-size: 11px; color: #6c63ff; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .tool-badge::before { content: "⚡"; }
+
+  .typing {
+    display: flex; gap: 4px; padding: 14px 16px;
+    background: #1e1e1e; border: 1px solid #2a2a2a;
+    border-radius: 16px; border-bottom-left-radius: 4px;
+    width: fit-content;
+  }
+  .typing span {
+    width: 6px; height: 6px; background: #6c63ff;
+    border-radius: 50%; animation: bounce 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+  }
+
+  /* ── Input area ── */
+  .input-area {
+    padding: 16px 20px;
+    background: #141414;
+    border-top: 1px solid #222;
+    flex-shrink: 0;
+  }
+
+  .upload-preview {
+    display: none; background: #1e1e2e;
+    border: 1px solid #6c63ff; border-radius: 8px;
+    padding: 8px 12px; margin-bottom: 10px;
+    font-size: 12px; color: #a78bfa;
+    align-items: center; justify-content: space-between;
+  }
+  .upload-preview.show { display: flex; }
+  .upload-preview button {
+    background: none; border: none; color: #888;
+    cursor: pointer; font-size: 16px; line-height: 1;
+  }
+
+  .input-row {
+    display: flex; gap: 8px; align-items: flex-end;
+  }
+  .input-wrap {
+    flex: 1; background: #1e1e1e;
+    border: 1px solid #2a2a2a; border-radius: 12px;
+    display: flex; align-items: flex-end; gap: 4px;
+    padding: 4px 4px 4px 12px;
+    transition: border-color 0.2s;
+  }
+  .input-wrap:focus-within { border-color: #6c63ff; }
+
+  #messageInput {
+    flex: 1; background: none; border: none; outline: none;
+    color: #e0e0e0; font-size: 14px; resize: none;
+    padding: 8px 0; max-height: 120px; line-height: 1.5;
+    font-family: inherit;
+  }
+  #messageInput::placeholder { color: #555; }
+
+  .attach-btn {
+    background: none; border: none; color: #666;
+    cursor: pointer; padding: 8px; border-radius: 8px;
+    font-size: 16px; transition: color 0.2s; line-height: 1;
+  }
+  .attach-btn:hover { color: #6c63ff; }
+
+  /* Voice button */
+  .voice-btn {
+    background: none; border: none; color: #666;
+    cursor: pointer; padding: 8px; border-radius: 8px;
+    font-size: 18px; transition: all 0.2s; line-height: 1;
+    position: relative;
+  }
+  .voice-btn:hover { color: #e53935; }
+  .voice-btn.recording {
+    color: #e53935;
+    animation: pulse-red 1s infinite;
+  }
+  @keyframes pulse-red {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.2); }
+  }
+
+  /* Voice status bar */
+  .voice-status {
+    display: none; background: #1a1a2e;
+    border: 1px solid #e53935; border-radius: 8px;
+    padding: 8px 14px; margin-bottom: 10px;
+    font-size: 12px; color: #ef9a9a;
+    align-items: center; gap: 8px;
+  }
+  .voice-status.show { display: flex; }
+  .voice-dot {
+    width: 8px; height: 8px; background: #e53935;
+    border-radius: 50%; animation: pulse-red 1s infinite;
+    flex-shrink: 0;
+  }
+
+  .send-btn {
+    background: linear-gradient(135deg, #6c63ff, #5a52e0);
+    border: none; color: #fff; width: 42px; height: 42px;
+    border-radius: 10px; cursor: pointer; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.2s; flex-shrink: 0;
+  }
+  .send-btn:hover { opacity: 0.85; }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── Welcome ── */
+  .welcome {
+    text-align: center; padding: 60px 20px;
+    color: #555;
+  }
+  .welcome .big-icon { font-size: 48px; margin-bottom: 16px; }
+  .welcome h2 { font-size: 20px; color: #888; margin-bottom: 8px; }
+  .welcome p  { font-size: 14px; line-height: 1.6; max-width: 400px; margin: 0 auto; }
+
+  /* ── History modal ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); z-index: 100;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #1a1a2e; border: 1px solid #2a2a4a;
+    border-radius: 16px; padding: 24px; width: 600px;
+    max-height: 70vh; overflow-y: auto; max-width: 90vw;
+  }
+  .modal h2 { font-size: 16px; margin-bottom: 16px; color: #fff; }
+  .conv-item {
+    background: #141414; border-radius: 8px;
+    padding: 12px; margin-bottom: 10px;
+  }
+  .conv-item .conv-date { font-size: 11px; color: #666; margin-bottom: 8px; }
+  .conv-turn { margin-bottom: 6px; font-size: 13px; }
+  .conv-turn .you   { color: #a78bfa; font-weight: 600; }
+  .conv-turn .agent { color: #3ecfcf; font-weight: 600; }
+  .modal-close {
+    float: right; background: none; border: none;
+    color: #888; font-size: 20px; cursor: pointer;
+  }
+
+  /* ── Login Screen ── */
+  .login-overlay {
+    display: none; position: fixed; inset: 0;
+    background: #0f0f0f; z-index: 999;
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 20px;
+  }
+  .login-overlay.show { display: flex; }
+  .login-box {
+    background: #1a1a2e; border: 1px solid #2a2a4a;
+    border-radius: 16px; padding: 40px; width: 360px;
+    text-align: center;
+  }
+  .login-box .logo { font-size: 48px; margin-bottom: 16px; }
+  .login-box h2 { color: #fff; font-size: 20px; margin-bottom: 8px; }
+  .login-box p  { color: #666; font-size: 13px; margin-bottom: 24px; }
+  .login-input {
+    width: 100%; background: #0f0f0f; border: 1px solid #2a2a4a;
+    border-radius: 8px; padding: 12px 16px; color: #e0e0e0;
+    font-size: 14px; outline: none; margin-bottom: 12px;
+    box-sizing: border-box;
+  }
+  .login-input:focus { border-color: #6c63ff; }
+  .login-btn {
+    width: 100%; background: linear-gradient(135deg, #6c63ff, #5a52e0);
+    border: none; color: #fff; padding: 12px; border-radius: 8px;
+    font-size: 14px; cursor: pointer; font-weight: 600;
+  }
+  .login-btn:hover { opacity: 0.9; }
+  .login-error { color: #ef5350; font-size: 13px; margin-top: 8px; display: none; }
+
+  #fileInput { display: none; }
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <div class="logo">🤖</div>
+    <h2>Personal AI Agent</h2>
+    <p>Enter your access token to continue</p>
+    <input type="password" class="login-input" id="tokenInput"
+           placeholder="Access token" onkeydown="if(event.key==='Enter') doLogin()">
+    <button class="login-btn" onclick="doLogin()">Access Agent</button>
+    <div class="login-error" id="loginError">Invalid token. Try again.</div>
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="header-left">
+    <div class="logo">🤖</div>
+    <div>
+      <h1>Personal AI Agent</h1>
+      <p>Gmail · Drive · Calendar</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon" onclick="showHistory()">📋 History</button>
+    <button class="btn-icon" onclick="clearSession()">🗑 Clear</button>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <h3>Quick Actions</h3>
+      <button class="quick-btn" onclick="quickSend('show me my last 10 emails')"><span class="icon">📧</span>Recent Emails</button>
+      <button class="quick-btn" onclick="quickSend('show me unread emails')"><span class="icon">🔔</span>Unread Emails</button>
+      <button class="quick-btn" onclick="quickSend('show me emails I sent recently')"><span class="icon">📤</span>Sent Emails</button>
+      <button class="quick-btn" onclick="quickSend('what is the last file I uploaded to drive')"><span class="icon">💾</span>Last Drive File</button>
+      <button class="quick-btn" onclick="quickSend('show me my upcoming events this week')"><span class="icon">📅</span>This Week Events</button>
+      <button class="quick-btn" onclick="quickSend('show me emails with attachments')"><span class="icon">📎</span>Emails with Attachments</button>
+    </div>
+
+    <div class="session-info" id="sessionInfo">
+      <h3>Session Memory</h3>
+      <div id="sessionItems" style="color:#555;font-size:12px;">Nothing in memory yet.</div>
+    </div>
+  </div>
+
+  <!-- Chat -->
+  <div class="chat-area">
+    <div class="messages" id="messages">
+      <div class="welcome">
+        <div class="big-icon">🤖</div>
+        <h2>How can I help you?</h2>
+        <p>Ask me anything about your Gmail, Google Drive, or Google Calendar. I understand natural language.</p>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="upload-preview" id="uploadPreview">
+        <span id="uploadFileName">📎 No file selected</span>
+        <button onclick="clearFile()">✕</button>
+      </div>
+      <!-- Confirm/Cancel bar for send actions -->
+      <div id="confirmBar" style="display:none;background:#1a2a1a;border:1px solid #4caf50;border-radius:8px;padding:10px 14px;margin-bottom:10px;display:none;align-items:center;justify-content:space-between;">
+        <span style="color:#81c784;font-size:13px;">⚠️ Action requires confirmation</span>
+        <div style="display:flex;gap:8px;">
+          <button onclick="sendConfirm()" style="background:#4caf50;border:none;color:#fff;padding:6px 16px;border-radius:6px;cursor:pointer;font-size:13px;">✅ Confirm</button>
+          <button onclick="sendCancel()" style="background:#c62828;border:none;color:#fff;padding:6px 16px;border-radius:6px;cursor:pointer;font-size:13px;">❌ Cancel</button>
+        </div>
+      </div>
+      <!-- Voice status bar -->
+      <div class="voice-status" id="voiceStatus">
+        <div class="voice-dot"></div>
+        <span id="voiceStatusText">Listening... speak now</span>
+      </div>
+      <div class="input-row">
+        <div class="input-wrap">
+          <textarea id="messageInput" placeholder="Ask anything about your emails, drive, or calendar..."
+                    rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="attach-btn" onclick="document.getElementById('fileInput').click()" title="Upload file to Drive">📎</button>
+          <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()" title="Voice input (click to speak)">🎤</button>
+        </div>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- History Modal -->
+<div class="modal-overlay" id="historyModal" onclick="closeHistory(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeHistoryBtn()">✕</button>
+    <h2>📋 Past Conversations</h2>
+    <div id="historyContent">Loading...</div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" onchange="handleFileSelect(event)">
+
+<script>
+  let selectedFile = null;
+  let isLoading = false;
+
+  // ── Auth token ────────────────────────────────────────────────────────────
+  let accessToken = localStorage.getItem('agent_token') || '';
+
+  function doLogin() {
+    const input = document.getElementById('tokenInput').value.trim();
+    if (!input) return;
+    // Test the token with a dummy request
+    fetch('/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: '__ping__', token: input})
+    }).then(r => {
+      if (r.status === 401) {
+        document.getElementById('loginError').style.display = 'block';
+      } else {
+        accessToken = input;
+        localStorage.setItem('agent_token', input);
+        document.getElementById('loginOverlay').classList.remove('show');
+        document.getElementById('messageInput').focus();
+      }
+    }).catch(() => {
+      // If no token configured on server, just let through
+      accessToken = input;
+      localStorage.setItem('agent_token', input);
+      document.getElementById('loginOverlay').classList.remove('show');
+    });
+  }
+
+  // Check if token needed on load
+  fetch('/auth-check').then(r => r.json()).then(data => {
+    if (data.requires_token && !accessToken) {
+      document.getElementById('loginOverlay').classList.add('show');
+      document.getElementById('tokenInput').focus();
+    } else if (data.requires_token) {
+      // Validate stored token
+      fetch('/chat', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: '__ping__', token: accessToken})
+      }).then(r => {
+        if (r.status === 401) {
+          localStorage.removeItem('agent_token');
+          accessToken = '';
+          document.getElementById('loginOverlay').classList.add('show');
+          document.getElementById('tokenInput').focus();
+        }
+      });
+    }
+  }).catch(() => {});
+
+  // ── Auto-resize textarea ──────────────────────────────────────────────────
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  // ── Handle Enter key ──────────────────────────────────────────────────────
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  // ── Quick action buttons ──────────────────────────────────────────────────
+  function quickSend(text) {
+    document.getElementById('messageInput').value = text;
+    sendMessage();
+  }
+
+  // ── File handling ─────────────────────────────────────────────────────────
+  function handleFileSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    selectedFile = file;
+    document.getElementById('uploadFileName').textContent = '📎 ' + file.name;
+    document.getElementById('uploadPreview').classList.add('show');
+  }
+
+  function clearFile() {
+    selectedFile = null;
+    document.getElementById('fileInput').value = '';
+    document.getElementById('uploadPreview').classList.remove('show');
+  }
+
+  // ── Send message ──────────────────────────────────────────────────────────
+  async function sendMessage() {
+    if (isLoading) return;
+    const input = document.getElementById('messageInput');
+    const text  = input.value.trim();
+    if (!text && !selectedFile) return;
+
+    // If file selected, upload it first
+    if (selectedFile) {
+      await uploadFile(text);
+      return;
+    }
+
+    input.value = '';
+    input.style.height = 'auto';
+    hideConfirmButtons();
+    // Clear any voice status
+    document.getElementById('voiceStatus').classList.remove('show');
+    addMessage('user', text);
+    showTyping();
+    isLoading = true;
+    document.getElementById('sendBtn').disabled = true;
+
+    try {
+      const res = await fetch('/chat', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: text, token: accessToken})
+      });
+      const data = await res.json();
+      hideTyping();
+      addMessage('agent', data.response, data.tool_used, data.brief);
+      if (data.needs_confirm) {
+        showConfirmButtons();
+      }
+      updateSessionPanel();
+    } catch (err) {
+      hideTyping();
+      addMessage('agent', '❌ Error connecting to server. Make sure both servers are running.');
+    } finally {
+      isLoading = false;
+      document.getElementById('sendBtn').disabled = false;
+      input.focus();
+    }
+  }
+
+  // ── Upload file ───────────────────────────────────────────────────────────
+  async function uploadFile(message) {
+    const file = selectedFile;
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('token', accessToken);
+
+    addMessage('user', message || `Upload ${file.name} to Drive`);
+    showTyping();
+    isLoading = true;
+    document.getElementById('sendBtn').disabled = true;
+
+    try {
+      const res = await fetch('/upload', {method: 'POST', body: formData});
+      const data = await res.json();
+      hideTyping();
+      if (data.success) {
+        let msg = `✅ **${data.filename || file.name}** uploaded to Drive.`;
+        if (data.link) msg += `\n\n[Open file in Drive](${data.link})`;
+        addMessage('agent', msg, 'upload_file_to_drive', 'Uploading file to Drive');
+      } else {
+        addMessage('agent', `❌ Upload failed: ${data.message}`);
+      }
+    } catch (err) {
+      hideTyping();
+      addMessage('agent', '❌ Upload failed.');
+    } finally {
+      clearFile();
+      isLoading = false;
+      document.getElementById('sendBtn').disabled = false;
+      document.getElementById('messageInput').value = '';
+    }
+  }
+
+  // ── Add message to chat ───────────────────────────────────────────────────
+  function addMessage(role, text, toolUsed, brief) {
+    const messages = document.getElementById('messages');
+
+    // Remove welcome screen on first message
+    const welcome = messages.querySelector('.welcome');
+    if (welcome) welcome.remove();
+
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = role === 'user' ? '👤' : '🤖';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+
+    if (role === 'agent' && toolUsed && brief) {
+      const badge = document.createElement('div');
+      badge.className = 'tool-badge';
+      badge.textContent = brief;
+      bubble.appendChild(badge);
+    }
+
+    const content = document.createElement('div');
+    // Render markdown for agent messages
+    if (role === 'agent') {
+      content.innerHTML = cleanUndefined(marked.parse(text || ''));
+    } else {
+      content.textContent = text;
+    }
+    bubble.appendChild(content);
+
+    div.appendChild(avatar);
+    div.appendChild(bubble);
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  // ── Typing indicator ──────────────────────────────────────────────────────
+  let typingEl = null;
+  function showTyping() {
+    const messages = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'msg agent';
+    div.id = 'typing';
+    div.innerHTML = `
+      <div class="avatar">🤖</div>
+      <div class="typing"><span></span><span></span><span></span></div>
+    `;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+  }
+  function hideTyping() {
+    const el = document.getElementById('typing');
+    if (el) el.remove();
+  }
+
+  // ── Session panel ─────────────────────────────────────────────────────────
+  async function updateSessionPanel() {
+    // Fetch session state from server (simplified — just show counts)
+    const el = document.getElementById('sessionItems');
+    // We track this client-side based on responses
+    el.innerHTML = '<div style="color:#555;font-size:12px;">Updated after each action.</div>';
+  }
+
+  // ── Clear session ─────────────────────────────────────────────────────────
+  async function clearSession() {
+    await fetch('/clear', {method: 'POST'});
+    document.getElementById('messages').innerHTML = `
+      <div class="welcome">
+        <div class="big-icon">🤖</div>
+        <h2>Session cleared</h2>
+        <p>Start a new conversation.</p>
+      </div>`;
+    document.getElementById('sessionItems').innerHTML = '<div style="color:#555;font-size:12px;">Nothing in memory yet.</div>';
+  }
+
+  // ── History modal ─────────────────────────────────────────────────────────
+  async function showHistory() {
+    document.getElementById('historyModal').classList.add('show');
+    const res  = await fetch('/history');
+    const data = await res.json();
+    const convs = data.conversations || [];
+    const el = document.getElementById('historyContent');
+    if (!convs.length) {
+      el.innerHTML = '<p style="color:#555">No past conversations.</p>';
+      return;
+    }
+    el.innerHTML = convs.slice().reverse().map((c, ci) => `
+      <div class="conv-item">
+        <div class="conv-date">📅 ${c.started || ''}</div>
+        ${(c.turns || []).map(t => `
+          <div class="conv-turn">
+            <span class="you">You:</span> ${escHtml(t.user)}
+          </div>
+          <div class="conv-turn" style="margin-bottom:10px">
+            <span class="agent">Agent:</span> ${escHtml((t.agent||'').substring(0,120))}${(t.agent||'').length>120?'...':''}
+          </div>
+        `).join('')}
+      </div>
+    `).join('');
+  }
+
+  function closeHistory(e) {
+    if (e.target === document.getElementById('historyModal'))
+      document.getElementById('historyModal').classList.remove('show');
+  }
+  function closeHistoryBtn() {
+    document.getElementById('historyModal').classList.remove('show');
+  }
+
+  function escHtml(s) {
+    return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ── Confirm / Cancel ──────────────────────────────────────────────────────
+  function showConfirmButtons() {
+    document.getElementById('confirmBar').style.display = 'flex';
+  }
+  function hideConfirmButtons() {
+    document.getElementById('confirmBar').style.display = 'none';
+  }
+  async function sendConfirm() {
+    hideConfirmButtons();
+    document.getElementById('messageInput').value = 'confirm';
+    await sendMessage();
+  }
+  async function sendCancel() {
+    hideConfirmButtons();
+    document.getElementById('messageInput').value = 'cancel';
+    await sendMessage();
+  }
+
+  // Make all links open in new tab
+  document.getElementById('messages').addEventListener('click', function(e) {
+    if (e.target.tagName === 'A' && e.target.href && e.target.href !== 'undefined') {
+      e.preventDefault();
+      window.open(e.target.href, '_blank');
+    }
+  });
+
+  // ── Voice Input (Browser Speech + Claude correction) ─────────────────────
+  let recognition = null;
+  let isRecording = false;
+
+  function initVoice() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert('Voice input not supported. Use Chrome or Edge.');
+      return null;
+    }
+    const rec = new SpeechRecognition();
+    rec.continuous = true;        // keep recording through pauses — stop only on button click
+    rec.interimResults = true;
+    rec.lang = 'en-US';
+
+    rec.onstart = () => {
+      isRecording = true;
+      document.getElementById('voiceBtn').classList.add('recording');
+      document.getElementById('voiceBtn').textContent = '⏹';
+      document.getElementById('voiceStatus').classList.add('show');
+      document.getElementById('voiceStatusText').textContent = 'Listening...';
+    };
+
+    rec.onresult = (event) => {
+      let interim = '', final = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const t = event.results[i][0].transcript;
+        if (event.results[i].isFinal) final += t;
+        else interim += t;
+      }
+      document.getElementById('messageInput').value = final || interim;
+      autoResize(document.getElementById('messageInput'));
+    };
+
+    rec.onend = async () => {
+      isRecording = false;
+      document.getElementById('voiceBtn').classList.remove('recording');
+      document.getElementById('voiceBtn').textContent = '🎤';
+
+      const input = document.getElementById('messageInput');
+      const rawText = input.value.trim();
+      if (!rawText) {
+        document.getElementById('voiceStatus').classList.remove('show');
+        return;
+      }
+
+      // Send to Claude for correction (fast — ~0.5 sec)
+      document.getElementById('voiceStatusText').textContent = 'Correcting...';
+      try {
+        const blob = new Blob([rawText], {type: 'text/plain'});
+        const formData = new FormData();
+        formData.append('audio', blob, 'text.txt');
+        formData.append('token', accessToken);
+
+        const res = await fetch('/transcribe', {method: 'POST', body: formData});
+        const data = await res.json();
+
+        if (data.success && data.text) {
+          input.value = data.text;
+          autoResize(input);
+        }
+      } catch(e) {
+        // If correction fails, keep original text
+      }
+
+      // Auto-send after correction and clear the input
+      document.getElementById('voiceStatus').classList.remove('show');
+      if (input.value.trim()) {
+        setTimeout(() => {
+          sendMessage();          // sends the message
+          input.value = '';       // clear input after send
+          input.style.height = 'auto';
+        }, 300);
+      }
+    };
+
+    rec.onerror = (e) => {
+      isRecording = false;
+      document.getElementById('voiceBtn').classList.remove('recording');
+      document.getElementById('voiceBtn').textContent = '🎤';
+      document.getElementById('voiceStatus').classList.remove('show');
+      if (e.error === 'not-allowed') alert('Microphone access denied.');
+    };
+
+    return rec;
+  }
+
+  function toggleVoice() {
+    if (isRecording) { if (recognition) recognition.stop(); return; }
+    if (!recognition) { recognition = initVoice(); if (!recognition) return; }
+    try { recognition.start(); }
+    catch(e) {
+      recognition.stop();
+      setTimeout(() => { recognition = initVoice(); if (recognition) recognition.start(); }, 300);
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && document.activeElement !== document.getElementById('messageInput') && !isRecording) {
+      e.preventDefault(); toggleVoice();
+    }
+  });
+  document.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' && isRecording && recognition) recognition.stop();
+  });
+
+  // Configure marked to open links in new tab and disable auto-linking of plain text
+  const renderer = new marked.Renderer();
+  renderer.link = function(href, title, text) {
+    if (!href || href === 'undefined' || href === 'null') return text || '';
+    return `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+  };
+  marked.setOptions({
+    renderer,
+    breaks: true,
+    gfm: true,
+  });
+
+  // Post-process rendered HTML to remove any remaining "undefined" text/links
+  function cleanUndefined(html) {
+    // Remove <a href="undefined">...</a> links
+    html = html.replace(/<a[^>]*href="undefined"[^>]*>(.*?)<\/a>/gi, '$1');
+    // Remove standalone "undefined" word (not part of other words)
+    html = html.replace(/\bundefined\b/g, '');
+    // Clean up empty parentheses left behind
+    html = html.replace(/\(\s*\)/g, '');
+    html = html.replace(/\[\s*\]/g, '');
+    return html;
+  }
+</script>
+</body>
+</html>
+

@@ -1,0 +1,28 @@
+# ── Secrets — NEVER commit these ─────────────────────────────────────────────
+.env
+credentials.json
+token.json
+client_secret_*.json
+chat_memory.json
+
+# ── Memory store (personal data) ─────────────────────────────────────────────
+memory_store/
+
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

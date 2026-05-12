@@ -1,0 +1,29 @@
+[project]
+name = "personal-ai-agent"
+version = "0.2.0"
+description = "Personal AI Agent MCP server — Gmail, Drive, Calendar + Amazon Bedrock"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp[cli]>=1.0.0",
+    "google-auth>=2.25.0",
+    "google-auth-oauthlib>=1.1.0",
+    "google-auth-httplib2>=0.2.0",
+    "google-api-python-client>=2.100.0",
+    "python-dotenv>=1.0.0",
+    "boto3>=1.34.0",        # AWS SDK — pre-installed in Lambda, needed for local dev
+    "pypdf>=4.0.0",         # PDF text extraction for Drive files
+    "python-docx>=1.0.0",   # DOCX text extraction for Drive files
+]
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=7.0.0",
+    "pytest-asyncio>=0.21.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
