@@ -89,6 +89,64 @@ Gmail API / Drive API / Calendar API (Google Cloud)
 
 ---
 
+## All 30+ MCP Tools
+
+### 📧 Gmail Tools (16)
+
+| # | Tool | Description |
+|---|---|---|
+| 1 | `read_emails` | Fetch emails with Gmail search query (searches all 4000+ emails) |
+| 2 | `read_emails_by_hours` | Get emails received in last N hours (1h, 6h, 12h, 24h) |
+| 3 | `get_email_body` | Get full body content of a specific email |
+| 4 | `send_email` | Compose and send a new email (with confirmation) |
+| 5 | `reply_to_email` | Reply to an existing email in thread (with confirmation) |
+| 6 | `generate_contextual_reply` | AI generates professional reply draft with iterative improvement |
+| 7 | `mark_emails_read` | Mark emails as read or unread |
+| 8 | `move_emails_to_label` | Move emails to a Gmail label/folder |
+| 9 | `list_gmail_labels` | List all available Gmail labels |
+| 10 | `semantic_search_emails` | AI concept search — "find promotional emails" (scans 200 emails) |
+| 11 | `classify_email_intent` | AI classifies email: interested/meeting_request/pricing_request/action_required |
+| 12 | `detect_unreplied_emails` | Find sent emails with no reply in 48+ hours |
+| 13 | `save_attachments_to_drive` | Download email attachments and upload to a Drive folder |
+| 14 | `delete_emails` | Move emails to Trash (recoverable, disabled by default) |
+| 15 | `semantic_delete_emails` | AI-powered concept-based trash (disabled by default) |
+| 16 | `memory_search` | Search long-term memory for past interactions with a contact |
+
+### 💾 Google Drive Tools (12)
+
+| # | Tool | Description |
+|---|---|---|
+| 17 | `list_recent_drive_files` | List the 10 most recently added files with links |
+| 18 | `search_drive_files` | Search files by filename keyword |
+| 19 | `list_drive_folders` | List all folders in Drive |
+| 20 | `list_files_in_folder` | List files inside a named folder (case-insensitive) |
+| 21 | `query_drive_files` | Advanced queries: shared files, images, PDFs, starred, by date |
+| 22 | `read_drive_file` | Extract and display text from PDF, DOCX, or Google Docs |
+| 23 | `get_last_drive_file` | Get the single most recent file with optional AI summary |
+| 24 | `semantic_search_drive` | AI scans file content to find matches (20 files at a time) |
+| 25 | `upload_file_to_drive` | Upload file via chat UI paperclip button |
+| 26 | `make_file_public` | Make a file publicly accessible and return shareable link |
+| 27 | `create_drive_folder` | Create a new folder in Drive |
+| 28 | `delete_drive_file` | Delete a file by name (disabled by default) |
+
+### 📅 Google Calendar Tools (3)
+
+| # | Tool | Description |
+|---|---|---|
+| 29 | `create_calendar_event` | Create event with title, date/time, description, reminder |
+| 30 | `list_upcoming_events` | List upcoming events for N days (displays in PKT timezone) |
+| 31 | `delete_calendar_event` | Delete a calendar event by ID |
+
+### 🧠 Agent & Memory Tools (3)
+
+| # | Tool | Description |
+|---|---|---|
+| 32 | `memory_search` | Search long-term FAISS memory for contacts, decisions, preferences |
+| 33 | `memory_summary` | Get count of stored contacts, interactions, decisions |
+| 34 | `initialize_agent` | Re-authenticate with Google APIs or force fresh OAuth |
+
+---
+
 ## Setup Instructions
 
 ### 1. Clone the repository
